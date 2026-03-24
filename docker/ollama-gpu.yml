@@ -1,0 +1,29 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║         DOCKER COMPOSE OVERRIDE — GPU acceleration (NVIDIA)        ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+#
+# Use this file to enable NVIDIA GPU acceleration for Ollama.
+# GPU inference is 5-20x faster than CPU-only for large models.
+#
+# Prerequisites:
+#   1. NVIDIA GPU with CUDA support
+#   2. NVIDIA Container Toolkit installed:
+#      https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker/ollama-gpu.yml up
+#
+# Verify GPU is being used:
+#   docker exec spring-ai-ollama ollama ps
+#   (should show "100% GPU" next to the model name)
+
+services:
+  ollama:
+    # Override the ollama service to add GPU access
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia      # use the NVIDIA runtime
+              count: all          # use ALL available GPUs (change to 1 for one GPU)
+              capabilities: [gpu] # request GPU capability

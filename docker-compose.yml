@@ -1,0 +1,139 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║              DOCKER COMPOSE — Spring AI Agent + Ollama             ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+#
+# Services:
+#   ollama        — Ollama LLM server (port 11434)
+#   ollama-init   — one-shot container that pulls the model then exits
+#   agent         — Spring AI Agent app (port 8080)
+#
+# Usage:
+#   docker compose up            # start everything (foreground)
+#   docker compose up -d         # start in background
+#   docker compose logs -f agent # stream app logs
+#   docker compose down          # stop and remove containers
+#   docker compose down -v       # also remove the model cache volume
+#
+# To switch models, change MODEL_NAME below and re-run:
+#   docker compose down && docker compose up
+
+# ─── Top-level settings ───────────────────────────────────────────────
+# MODEL_NAME controls which model is pulled and used by the agent.
+# Change this one variable to switch models for all services.
+x-model: &model "llama3.2"
+
+services:
+
+  # ── OLLAMA SERVER ────────────────────────────────────────────────────
+  # The core Ollama service that serves LLM inference over HTTP.
+  # All requests from the Spring app go to http://ollama:11434.
+  ollama:
+    image: ollama/ollama:latest
+    # Name the container so docker logs ollama works conveniently
+    container_name: spring-ai-ollama
+    ports:
+      # 11434 is the default Ollama port.
+      # Exposed to localhost so you can also run "ollama run llama3.2"
+      # directly from your terminal against the same container.
+      - "11434:11434"
+    volumes:
+      # Named volume — persists downloaded models across container restarts.
+      # Without this, the model re-downloads every time you run compose up.
+      - ollama-data:/root/.ollama
+    environment:
+      # Allow the Ollama server to bind to all interfaces inside the container
+      # (required so the agent service can reach it on the Docker network).
+      - OLLAMA_HOST=0.0.0.0
+      # Disable Ollama's own telemetry
+      - OLLAMA_NOPRUNE=false
+    # Healthcheck: curl the /api/tags endpoint every 10s.
+    # The agent service won't start until this check passes.
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - ai-net
+
+  # ── OLLAMA MODEL INIT ────────────────────────────────────────────────
+  # A lightweight one-shot container that runs "ollama pull <model>"
+  # and then exits (restart: no).
+  #
+  # Why a separate init service?
+  #   - The main ollama service might take a few seconds to start up.
+  #   - We use depends_on + condition: service_healthy to wait for it.
+  #   - The model download only needs to happen once (data persists in volume).
+  #   - Using a separate init keeps the main ollama container clean.
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: spring-ai-ollama-init
+    depends_on:
+      ollama:
+        # Wait until ollama's healthcheck reports healthy before pulling
+        condition: service_healthy
+    volumes:
+      # Share the same volume so the pulled model is visible to ollama server
+      - ollama-data:/root/.ollama
+    environment:
+      # Point ollama CLI at the running server container (not localhost)
+      - OLLAMA_HOST=http://ollama:11434
+    # Pull the model. If already downloaded, this completes in ~1 second.
+    # The model name comes from the x-model anchor defined at the top.
+    entrypoint: ["ollama", "pull", *model]
+    restart: "no"          # exit after model is pulled — don't restart
+    networks:
+      - ai-net
+
+  # ── SPRING AI AGENT ──────────────────────────────────────────────────
+  # The Spring Boot application. Built from the Dockerfile in this directory.
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spring-ai-agent
+    ports:
+      # Map container port 8080 → host port 8080
+      - "8080:8080"
+    environment:
+      # Tell the Spring app where Ollama is.
+      # "ollama" resolves to the ollama container's IP on the ai-net network.
+      - OLLAMA_BASE_URL=http://ollama:11434
+      # Which model to use (must match what was pulled by ollama-init)
+      - OLLAMA_MODEL=*model
+      # Spring profiles (optional — add application-prod.properties for prod)
+      - SPRING_PROFILES_ACTIVE=default
+    depends_on:
+      ollama:
+        # Wait for Ollama to be healthy before starting the app
+        condition: service_healthy
+      ollama-init:
+        # Wait for the model pull to complete
+        condition: service_completed_successfully
+    # Healthcheck for the Spring Boot app via Actuator
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - ai-net
+
+# ─── VOLUMES ─────────────────────────────────────────────────────────────
+volumes:
+  # Persists Ollama model downloads (~2-9 GB depending on model).
+  # Lives at /var/lib/docker/volumes/spring-ai-agent_ollama-data/
+  # Remove with: docker compose down -v
+  ollama-data:
+
+# ─── NETWORKS ────────────────────────────────────────────────────────────
+networks:
+  # Isolated bridge network for all services.
+  # Services communicate by container name (e.g. http://ollama:11434).
+  # Only the exposed ports above are visible from the host machine.
+  ai-net:
+    driver: bridge

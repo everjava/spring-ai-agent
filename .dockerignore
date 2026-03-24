@@ -1,0 +1,35 @@
+# ── Build artifacts ───────────────────────────────────────────────────
+target/
+*.jar
+*.war
+*.class
+
+# ── IDE ───────────────────────────────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# ── Git ───────────────────────────────────────────────────────────────
+.git/
+.gitignore
+
+# ── OS ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Logs ──────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Docker files themselves (no need to copy into image) ──────────────
+Dockerfile
+docker-compose.yml
+docker/
+
+# ── README (not needed inside the image) ──────────────────────────────
+README.md

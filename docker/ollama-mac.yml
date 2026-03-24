@@ -1,0 +1,45 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║        DOCKER COMPOSE OVERRIDE — Apple Silicon (M1/M2/M3/M4)      ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+#
+# On Apple Silicon Macs, Docker Desktop does NOT expose Metal GPU
+# to Linux containers. Running Ollama in Docker on macOS means CPU-only.
+#
+# RECOMMENDED for macOS:
+#   Run Ollama natively (it uses Metal GPU automatically) and connect
+#   the Spring app to it using localhost. Use this override file to
+#   reconfigure only the agent service (skip the containerised Ollama).
+#
+# Steps:
+#   1. Install Ollama natively:  brew install ollama
+#   2. Start Ollama:             ollama serve
+#   3. Pull a model:             ollama pull llama3.2
+#   4. Start only the agent:
+#      docker compose -f docker-compose.yml -f docker/ollama-mac.yml up agent
+#
+# This override:
+#   - Disables the containerised ollama and ollama-init services
+#   - Points the agent at host.docker.internal:11434 (the native Ollama)
+
+services:
+  # Disable containerised Ollama — use the native install instead
+  ollama:
+    profiles: ["disabled"]   # profile trick to effectively skip this service
+
+  ollama-init:
+    profiles: ["disabled"]
+
+  agent:
+    # Remove the dependency on the (now disabled) ollama services
+    depends_on: {}
+    environment:
+      # host.docker.internal resolves to the Mac's localhost from inside Docker
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_MODEL=llama3.2
+    # Override healthcheck: don't wait for ollama container (it's not running)
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s

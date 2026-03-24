@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Spring Boot Parent POM — provides default dependency versions,
+        plugin configurations, and sensible defaults for Spring Boot apps.
+        Version 3.5.6 is the latest stable release compatible with Java 25
+        and Spring AI 1.1.3.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.6</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>spring-ai-agent</artifactId>
+    <version>1.0.0</version>
+    <name>Spring AI Agent</name>
+    <description>
+        A complete AI Agent built with Spring AI 1.1.3 and Java 25.
+        Demonstrates: tool calling (function calling), conversation memory,
+        multi-turn chat, and a REST API interface.
+    </description>
+
+    <properties>
+        <!-- Java 25 — latest LTS, fully supported by Spring Boot 3.5.x -->
+        <java.version>25</java.version>
+        <!-- Spring AI Bill of Materials version — keeps all AI artifacts aligned -->
+        <spring-ai.version>1.1.3</spring-ai.version>
+        <!-- SpringDoc for auto-generated Swagger / OpenAPI UI -->
+        <springdoc.version>2.8.8</springdoc.version>
+    </properties>
+
+    <!--
+        Dependency Management — imports the Spring AI BOM so that every
+        spring-ai-* dependency below uses the correct, mutually compatible versions
+        without needing to specify individual version numbers.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SPRING AI — OpenAI integration
+             Brings in ChatClient, ChatModel, ToolCallback support,
+             auto-configuration, and the OpenAI HTTP client.
+             Set OPENAI_API_KEY in your environment or application.properties.
+             ═══════════════════════════════════════════════════════════ -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SPRING WEB — Embeds Tomcat and enables @RestController,
+             @RequestMapping, etc. for building the REST API.
+             ═══════════════════════════════════════════════════════════ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SPRING VALIDATION — Enables @Valid / @Validated annotations
+             on request DTOs for automatic input validation.
+             ═══════════════════════════════════════════════════════════ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SPRING ACTUATOR — Exposes /actuator/health, /actuator/info
+             and other management endpoints for monitoring the agent.
+             ═══════════════════════════════════════════════════════════ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SPRINGDOC OPENAPI — Auto-generates Swagger UI at /swagger-ui.html
+             and OpenAPI JSON at /v3/api-docs from your controller annotations.
+             ═══════════════════════════════════════════════════════════ -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             TEST — Standard Spring Boot test slice with JUnit 5,
+             Mockito, AssertJ, and MockMvc.
+             ═══════════════════════════════════════════════════════════ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- ═══════════════════════════════════════════════════════
+                 SPRING BOOT MAVEN PLUGIN — Repackages the JAR into a
+                 fat/uber JAR that can be executed with `java -jar`.
+                 ═══════════════════════════════════════════════════════ -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+
+            <!-- ═══════════════════════════════════════════════════════
+                 MAVEN COMPILER PLUGIN — Sets Java 25 source and target.
+                 The -parameters flag preserves method parameter names at
+                 runtime, which Spring AI needs to auto-generate JSON schemas
+                 for @Tool annotated methods (function/tool calling).
+                 ═══════════════════════════════════════════════════════ -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <release>25</release>
+                    <compilerArgs>
+                        <!-- Preserve parameter names so Spring AI can build
+                             JSON schemas for tools without @ToolParam annotations -->
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>
