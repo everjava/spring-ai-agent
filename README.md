@@ -81,23 +81,23 @@ Demonstrates autonomous **tool calling**, **multi-turn conversation memory**, a 
 
 ### Prerequisites
 
-| Tool | Version | Notes |
-|---|---|---|
-| **JDK** | 25 | [Temurin 25](https://adoptium.net/) recommended |
-| **Maven** | 3.9+ | Or use the included `./mvnw` wrapper |
-| **OpenAI API Key** | — | Get one at [platform.openai.com](https://platform.openai.com/api-keys) |
+| Tool | Version | Notes                                                         |
+|---|---|---------------------------------------------------------------|
+| **JDK** | 25 | [Temurin 25](https://adoptium.net/) recommended               |
+| **Maven** | 3.9+ | Or use the included `./mvnw` wrapper                          |
+| **API Key** | — | Get one at [platform.claude.com](https://platform.claude.com) |
 
-### 1. Set your OpenAI API key
+### 1. Set your API key
 
 ```bash
 # Linux / macOS
-export OPENAI_API_KEY=sk-your-key-here
+export ANTHROPIC_API_KEY=sk-your-key-here
 
 # Windows PowerShell
-$env:OPENAI_API_KEY = "sk-your-key-here"
+$env:ANTHROPIC_API_KEY = "sk-your-key-here"
 
 # Windows CMD
-set OPENAI_API_KEY=sk-your-key-here
+set ANTHROPIC_API_KEY=sk-your-key-here
 ```
 
 ### 2. Run the application
