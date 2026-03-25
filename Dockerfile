@@ -72,7 +72,7 @@ RUN chown appuser:appgroup app.jar
 # Switch to non-root user for all subsequent commands and at runtime
 USER appuser
 
-# Expose the application port (must match server.port in application.properties)
+# Expose the application port (must match server.port in application.txt)
 EXPOSE 8080
 
 # ── JVM tuning ────────────────────────────────────────────────────────────

@@ -37,7 +37,7 @@ Thumbs.db
 *.swo
 
 # ── ⚠️ SECURITY — Never commit secrets ────────────────────────────────
-# If you add the API key directly to application.properties,
+# If you add the API key directly to application.txt,
 # make sure this file is listed here:
 # application-local.properties
 # .env

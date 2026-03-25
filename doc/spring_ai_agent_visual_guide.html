@@ -1,0 +1,495 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent:#7c6fcd;
+  --accent-light:rgba(124,111,205,0.12);
+  --accent-mid:rgba(124,111,205,0.3);
+  --purple-50:#EEEDFE;--purple-100:#CECBF6;--purple-200:#AFA9EC;--purple-400:#7F77DD;--purple-600:#534AB7;--purple-800:#3C3489;
+  --teal-50:#E1F5EE;--teal-100:#9FE1CB;--teal-200:#5DCAA5;--teal-600:#0F6E56;--teal-800:#085041;
+  --amber-50:#FAEEDA;--amber-200:#EF9F27;--amber-600:#854F0B;--amber-800:#633806;
+  --coral-50:#FAECE7;--coral-200:#F0997B;--coral-600:#993C1D;
+  --gray-50:#F1EFE8;--gray-200:#B4B2A9;--gray-600:#5F5E5A;
+}
+body{font-family:var(--font-sans,"Segoe UI",system-ui,sans-serif);font-size:13px;color:var(--color-text-primary);background:transparent;padding:0 0 1rem}
+
+/* ── tabs ───────────────────────────────────────────────────── */
+.tabs{display:flex;gap:4px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:20px;padding:0 2px}
+.tab{padding:8px 16px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-0.5px;border-radius:4px 4px 0 0;transition:color .15s,border-color .15s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.tab:hover:not(.active){color:var(--color-text-primary);background:var(--color-background-secondary)}
+.panel{display:none}.panel.active{display:block}
+
+/* ── shared card ────────────────────────────────────────────── */
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg,12px);padding:1rem 1.25rem;margin-bottom:12px}
+
+/* ── TAB 1: Agent Loop diagram ──────────────────────────────── */
+svg.loop-svg text{font-family:inherit}
+
+/* ── TAB 2: File tree ───────────────────────────────────────── */
+.tree{font-size:12.5px;line-height:1.9;font-family:var(--font-mono,"SF Mono",monospace)}
+.tree-row{display:flex;align-items:center;gap:6px;padding:1px 0;border-radius:4px;cursor:pointer;transition:background .1s}
+.tree-row:hover{background:var(--color-background-secondary)}
+.tree-row .icon{font-size:12px;width:16px;text-align:center;flex-shrink:0}
+.tree-row .name{color:var(--color-text-primary)}
+.tree-row .badge{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:10px;font-family:var(--font-sans,"Segoe UI",sans-serif);font-weight:500;flex-shrink:0}
+.badge-service{background:var(--purple-50);color:var(--purple-800)}
+.badge-tool{background:var(--teal-50);color:var(--teal-800)}
+.badge-model{background:var(--amber-50);color:var(--amber-800)}
+.badge-config{background:var(--coral-50);color:var(--coral-600)}
+.badge-test{background:var(--gray-50);color:var(--gray-600)}
+.tree-indent{padding-left:20px}
+.tree-group{border-left:0.5px solid var(--color-border-tertiary);padding-left:12px;margin-left:8px}
+.detail-box{margin-top:10px;padding:10px 14px;background:var(--color-background-secondary);border-radius:8px;border:0.5px solid var(--color-border-tertiary);font-size:12px;line-height:1.7;display:none}
+.detail-box.visible{display:block}
+.detail-box strong{font-weight:500;color:var(--color-text-primary);display:block;margin-bottom:4px}
+.detail-box p{color:var(--color-text-secondary);margin:0}
+.detail-box code{font-family:var(--font-mono,"SF Mono",monospace);font-size:11px;background:var(--color-background-primary);padding:0 3px;border-radius:3px;color:var(--accent)}
+
+/* ── TAB 3: API simulator ────────────────────────────────────── */
+.sim-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.sim-row{grid-template-columns:1fr}}
+.sim-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.sim-box{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px;font-family:var(--font-mono,"SF Mono",monospace);font-size:11.5px;line-height:1.7;min-height:160px;color:var(--color-text-primary);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow-y:auto}
+.scenario-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.scbtn{padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;background:none;cursor:pointer;font-size:12px;color:var(--color-text-secondary);transition:all .15s}
+.scbtn.active,.scbtn:hover{background:var(--accent-light);border-color:var(--accent-mid);color:var(--accent);font-weight:500}
+.run-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 18px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-weight:500;margin-top:10px;transition:opacity .15s}
+.run-btn:hover{opacity:.88}
+.run-btn:disabled{opacity:.5;cursor:default}
+.tool-calls{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.tc-badge{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:16px;font-size:11px;font-weight:500}
+.tc-weather{background:var(--teal-50);color:var(--teal-600)}
+.tc-calc{background:var(--purple-50);color:var(--purple-600)}
+.tc-date{background:var(--amber-50);color:var(--amber-600)}
+.spinner{width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.typing{display:inline-block}
+.cursor{display:inline-block;width:2px;height:12px;background:var(--color-text-primary);margin-left:1px;animation:blink .9s step-end infinite;vertical-align:text-bottom}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ── TAB 4: Stack details ────────────────────────────────────── */
+.stack-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.stack-grid{grid-template-columns:1fr}}
+.stack-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:12px 14px}
+.stack-card h4{font-size:12px;font-weight:500;margin-bottom:8px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px}
+.ver-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12.5px}
+.ver-row:last-child{border-bottom:none;padding-bottom:0}
+.ver-row .lib{color:var(--color-text-primary)}
+.ver-row .ver{font-family:var(--font-mono,"SF Mono",monospace);font-size:11px;color:var(--accent);background:var(--accent-light);padding:1px 6px;border-radius:10px}
+.how-it-works{margin-top:12px;padding:12px 14px;background:var(--color-background-secondary);border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+.how-it-works h4{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.step-list{list-style:none;counter-reset:step}
+.step-list li{counter-increment:step;display:flex;gap:10px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12.5px;line-height:1.5}
+.step-list li:last-child{border-bottom:none}
+.step-list li::before{content:counter(step);width:18px;height:18px;border-radius:50%;background:var(--accent-light);color:var(--accent);font-weight:500;font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-list .step-desc{color:var(--color-text-secondary)}
+.step-list .step-desc strong{color:var(--color-text-primary);font-weight:500}
+</style>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('loop')">Agentic loop</button>
+  <button class="tab" onclick="switchTab('tree')">Project files</button>
+  <button class="tab" onclick="switchTab('sim')">API simulator</button>
+  <button class="tab" onclick="switchTab('stack')">Tech stack</button>
+</div>
+
+<!-- ═══════════════════════ TAB 1: LOOP ═══════════════════════ -->
+<div id="panel-loop" class="panel active">
+<svg width="100%" viewBox="0 0 660 610" class="loop-svg">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+  <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<!-- ── CLIENT ────────────────────────────────────────────── -->
+<g>
+  <rect x="220" y="16" width="220" height="46" rx="8" fill="#EEEDFE" stroke="#7F77DD" stroke-width="0.5"/>
+  <text x="330" y="39" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#3C3489">HTTP Client / Chat UI</text>
+  <text x="330" y="54" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#534AB7">POST /api/agent/chat</text>
+</g>
+
+<!-- arrow down -->
+<line x1="330" y1="62" x2="330" y2="100" stroke="var(--color-border-secondary)" stroke-width="1.2" marker-end="url(#arr)"/>
+<text x="338" y="84" font-size="10" fill="var(--color-text-secondary)">ChatRequest</text>
+
+<!-- ── CONTROLLER ──────────────────────────────────────── -->
+<g>
+  <rect x="190" y="100" width="280" height="46" rx="8" fill="#EEEDFE" stroke="#7F77DD" stroke-width="0.5"/>
+  <text x="330" y="123" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#3C3489">AgentController</text>
+  <text x="330" y="138" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#534AB7">@Valid input · delegates to service</text>
+</g>
+
+<!-- arrow down -->
+<line x1="330" y1="146" x2="330" y2="184" stroke="var(--color-border-secondary)" stroke-width="1.2" marker-end="url(#arr)"/>
+
+<!-- ── SERVICE ──────────────────────────────────────────── -->
+<g>
+  <rect x="160" y="184" width="340" height="76" rx="8" fill="#E1F5EE" stroke="#1D9E75" stroke-width="0.5"/>
+  <text x="330" y="210" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#085041">AgentService</text>
+  <text x="226" y="232" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#0F6E56">MessageChatMemoryAdvisor</text>
+  <text x="434" y="232" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#0F6E56">ChatClient.prompt().tools(…).call()</text>
+  <line x1="300" y1="220" x2="300" y2="252" stroke="#1D9E75" stroke-width="0.4" stroke-dasharray="2 2"/>
+  <rect x="163" y="218" width="134" height="39" rx="5" fill="#E1F5EE" stroke="#1D9E75" stroke-width="0.4"/>
+  <rect x="303" y="218" width="194" height="39" rx="5" fill="#E1F5EE" stroke="#1D9E75" stroke-width="0.4"/>
+</g>
+
+<!-- arrow down to LLM -->
+<line x1="330" y1="260" x2="330" y2="298" stroke="var(--color-border-secondary)" stroke-width="1.2" marker-end="url(#arr)"/>
+<text x="338" y="282" font-size="10" fill="var(--color-text-secondary)">OpenAI API</text>
+
+<!-- ── LLM ──────────────────────────────────────────────── -->
+<g>
+  <rect x="140" y="298" width="380" height="100" rx="8" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.5"/>
+  <text x="330" y="320" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#633806">OpenAI — gpt-4o-mini</text>
+  <text x="218" y="344" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#854F0B">Receives: system + history</text>
+  <text x="218" y="359" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#854F0B">+ user message + 14 tool schemas</text>
+  <text x="442" y="344" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#854F0B">Decides: direct answer</text>
+  <text x="442" y="359" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="#854F0B">OR → tool call(s)</text>
+  <line x1="326" y1="330" x2="326" y2="390" stroke="#EF9F27" stroke-width="0.4" stroke-dasharray="2 2"/>
+  <rect x="143" y="330" width="180" height="65" rx="5" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.4"/>
+  <rect x="328" y="330" width="189" height="65" rx="5" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.4"/>
+</g>
+
+<!-- ── LOOP ARROW (tool call → tools → result → LLM) ────── -->
+<!-- tool call arrow left down -->
+<path d="M140 370 Q60 370 60 450 Q60 530 140 530" fill="none" stroke="#7F77DD" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+<text x="15" y="460" font-size="10" fill="#534AB7">tool</text>
+<text x="15" y="473" font-size="10" fill="#534AB7">call</text>
+<text x="15" y="486" font-size="10" fill="#534AB7">loop</text>
+
+<!-- ── TOOLS ────────────────────────────────────────────── -->
+<g>
+  <rect x="140" y="460" width="380" height="88" rx="8" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5"/>
+  <text x="330" y="480" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#4A1B0C">Tool Classes (@Component)</text>
+  <!-- three tool boxes -->
+  <rect x="148" y="492" width="108" height="48" rx="5" fill="#FAECE7" stroke="#D85A30" stroke-width="0.4"/>
+  <text x="202" y="511" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="500" fill="#4A1B0C">WeatherTools</text>
+  <text x="202" y="527" text-anchor="middle" dominant-baseline="central" font-size="9.5" fill="#993C1D">getCurrentWeather</text>
+
+  <rect x="270" y="492" width="120" height="48" rx="5" fill="#FAECE7" stroke="#D85A30" stroke-width="0.4"/>
+  <text x="330" y="511" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="500" fill="#4A1B0C">CalculatorTools</text>
+  <text x="330" y="527" text-anchor="middle" dominant-baseline="central" font-size="9.5" fill="#993C1D">add · multiply · power</text>
+
+  <rect x="404" y="492" width="108" height="48" rx="5" fill="#FAECE7" stroke="#D85A30" stroke-width="0.4"/>
+  <text x="458" y="511" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="500" fill="#4A1B0C">DateTimeTools</text>
+  <text x="458" y="527" text-anchor="middle" dominant-baseline="central" font-size="9.5" fill="#993C1D">getCurrentDateTime</text>
+</g>
+
+<!-- tool result arrow back up to LLM right side -->
+<path d="M520 504 Q590 504 590 398 Q590 320 520 320" fill="none" stroke="#1D9E75" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+<text x="596" y="410" font-size="10" fill="#0F6E56">tool</text>
+<text x="596" y="423" font-size="10" fill="#0F6E56">result</text>
+
+<!-- ── MEMORY (side) ─────────────────────────────────────── -->
+<g>
+  <rect x="14" y="184" width="126" height="52" rx="8" fill="#E6F1FB" stroke="#378ADD" stroke-width="0.5"/>
+  <text x="77" y="204" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="500" fill="#042C53">ChatMemory</text>
+  <text x="77" y="221" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#185FA5">InMemory store</text>
+  <text x="77" y="233" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#185FA5">per conversationId</text>
+</g>
+<line x1="140" y1="210" x2="160" y2="210" stroke="#378ADD" stroke-width="0.8" stroke-dasharray="3 2" marker-end="url(#arr)"/>
+
+<!-- ── final answer arrow back up ───────────────────────── -->
+<line x1="330" y1="460" x2="330" y2="396" stroke="var(--color-border-secondary)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+<!-- response arrow from controller back to client -->
+<line x1="330" y1="184" x2="330" y2="148" stroke="#1D9E75" stroke-width="1.2" marker-end="url(#arr)"/>
+<line x1="330" y1="100" x2="330" y2="64" stroke="#1D9E75" stroke-width="1.2" marker-end="url(#arr)"/>
+<text x="338" y="78" font-size="10" fill="#0F6E56">ChatResponse</text>
+
+<!-- legend -->
+<rect x="14" y="566" width="12" height="2" fill="#7F77DD"/>
+<text x="30" y="572" font-size="10" fill="var(--color-text-secondary)">Purple = Spring AI / Web layer</text>
+<rect x="14" y="580" width="12" height="2" fill="#1D9E75"/>
+<text x="30" y="586" font-size="10" fill="var(--color-text-secondary)">Teal = Service / memory</text>
+<rect x="190" y="566" width="12" height="2" fill="#EF9F27"/>
+<text x="206" y="572" font-size="10" fill="var(--color-text-secondary)">Amber = LLM</text>
+<rect x="190" y="580" width="12" height="2" fill="#D85A30"/>
+<text x="206" y="586" font-size="10" fill="var(--color-text-secondary)">Coral = Tools</text>
+<rect x="356" y="566" width="12" height="2" fill="#378ADD" stroke-dasharray="3 2"/>
+<text x="372" y="572" font-size="10" fill="var(--color-text-secondary)">Dashed = internal flow</text>
+</svg>
+</div>
+
+<!-- ═══════════════════════ TAB 2: TREE ═══════════════════════ -->
+<div id="panel-tree" class="panel">
+<div class="tree">
+  <div class="tree-row" onclick="showDetail('root')"><span class="icon">📁</span><span class="name">spring-ai-agent/</span></div>
+  <div class="tree-indent">
+    <div class="tree-row" onclick="showDetail('pom')"><span class="icon">📄</span><span class="name">pom.xml</span><span class="badge badge-config">BOM · Boot 3.5.6</span></div>
+    <div class="tree-row" onclick="showDetail('readme')"><span class="icon">📄</span><span class="name">README.md</span></div>
+    <div class="tree-row"><span class="icon">📁</span><span class="name">src/main/java/com/example/agent/</span></div>
+    <div class="tree-indent tree-group">
+      <div class="tree-row" onclick="showDetail('app')"><span class="icon">☕</span><span class="name">AgentApplication.java</span><span class="badge badge-config">entry point</span></div>
+      <div class="tree-row"><span class="icon">📁</span><span class="name">config/</span></div>
+      <div class="tree-indent tree-group">
+        <div class="tree-row" onclick="showDetail('config')"><span class="icon">☕</span><span class="name">AgentConfig.java</span><span class="badge badge-config">@Bean</span></div>
+      </div>
+      <div class="tree-row"><span class="icon">📁</span><span class="name">controller/</span></div>
+      <div class="tree-indent tree-group">
+        <div class="tree-row" onclick="showDetail('ctrl')"><span class="icon">☕</span><span class="name">AgentController.java</span><span class="badge badge-config">@RestController</span></div>
+        <div class="tree-row" onclick="showDetail('exc')"><span class="icon">☕</span><span class="name">GlobalExceptionHandler.java</span><span class="badge badge-config">@Advice</span></div>
+      </div>
+      <div class="tree-row"><span class="icon">📁</span><span class="name">service/</span></div>
+      <div class="tree-indent tree-group">
+        <div class="tree-row" onclick="showDetail('svc')"><span class="icon">☕</span><span class="name">AgentService.java</span><span class="badge badge-service">core agent</span></div>
+      </div>
+      <div class="tree-row"><span class="icon">📁</span><span class="name">tools/</span></div>
+      <div class="tree-indent tree-group">
+        <div class="tree-row" onclick="showDetail('wtool')"><span class="icon">☕</span><span class="name">WeatherTools.java</span><span class="badge badge-tool">@Tool ×2</span></div>
+        <div class="tree-row" onclick="showDetail('ctool')"><span class="icon">☕</span><span class="name">CalculatorTools.java</span><span class="badge badge-tool">@Tool ×7</span></div>
+        <div class="tree-row" onclick="showDetail('dtool')"><span class="icon">☕</span><span class="name">DateTimeTools.java</span><span class="badge badge-tool">@Tool ×5</span></div>
+      </div>
+      <div class="tree-row"><span class="icon">📁</span><span class="name">model/</span></div>
+      <div class="tree-indent tree-group">
+        <div class="tree-row" onclick="showDetail('dto')"><span class="icon">☕</span><span class="name">ChatRequest.java</span><span class="badge badge-model">record</span></div>
+        <div class="tree-row" onclick="showDetail('dto')"><span class="icon">☕</span><span class="name">ChatResponse.java</span><span class="badge badge-model">record</span></div>
+        <div class="tree-row" onclick="showDetail('dto')"><span class="icon">☕</span><span class="name">ErrorResponse.java</span><span class="badge badge-model">record</span></div>
+      </div>
+    </div>
+    <div class="tree-row"><span class="icon">📁</span><span class="name">src/main/resources/</span></div>
+    <div class="tree-indent tree-group">
+      <div class="tree-row" onclick="showDetail('props')"><span class="icon">⚙️</span><span class="name">application.properties</span><span class="badge badge-config">config</span></div>
+      <div class="tree-row" onclick="showDetail('ui')"><span class="icon">🌐</span><span class="name">static/index.html</span><span class="badge badge-config">Chat UI</span></div>
+    </div>
+    <div class="tree-row"><span class="icon">📁</span><span class="name">src/test/java/com/example/agent/</span></div>
+    <div class="tree-indent tree-group">
+      <div class="tree-row" onclick="showDetail('test1')"><span class="icon">🧪</span><span class="name">AgentControllerTest.java</span><span class="badge badge-test">MockMvc</span></div>
+      <div class="tree-row" onclick="showDetail('test2')"><span class="icon">🧪</span><span class="name">ToolsTest.java</span><span class="badge badge-test">pure unit</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="detail-box" class="detail-box"></div>
+</div>
+
+<!-- ═══════════════════════ TAB 3: SIMULATOR ══════════════════ -->
+<div id="panel-sim" class="panel">
+<div class="scenario-bar" id="scenarios">
+  <button class="scbtn active" onclick="selectScenario(0)">🌦 Weather query</button>
+  <button class="scbtn" onclick="selectScenario(1)">🧮 Calculator chain</button>
+  <button class="scbtn" onclick="selectScenario(2)">📅 Date + math combo</button>
+  <button class="scbtn" onclick="selectScenario(3)">❌ Validation error</button>
+</div>
+<div class="sim-row">
+  <div>
+    <div class="sim-label">Request (POST /api/agent/chat)</div>
+    <div class="sim-box" id="req-box"></div>
+  </div>
+  <div>
+    <div class="sim-label">Response</div>
+    <div class="sim-box" id="res-box" style="color:var(--color-text-secondary)">Press ▶ Run to simulate a request</div>
+  </div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+  <button class="run-btn" id="run-btn" onclick="runSim()">▶ Run</button>
+  <div id="tool-calls" class="tool-calls"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════ TAB 4: STACK ══════════════════════ -->
+<div id="panel-stack" class="panel">
+<div class="stack-grid">
+  <div class="stack-card">
+    <h4>Core dependencies</h4>
+    <div class="ver-row"><span class="lib">Java</span><span class="ver">25</span></div>
+    <div class="ver-row"><span class="lib">Spring Boot</span><span class="ver">3.5.6</span></div>
+    <div class="ver-row"><span class="lib">Spring AI</span><span class="ver">1.1.3</span></div>
+    <div class="ver-row"><span class="lib">Spring AI BOM</span><span class="ver">1.1.3</span></div>
+    <div class="ver-row"><span class="lib">Spring Framework</span><span class="ver">6.2.x</span></div>
+    <div class="ver-row"><span class="lib">Spring Web (Tomcat)</span><span class="ver">embedded</span></div>
+  </div>
+  <div class="stack-card">
+    <h4>Spring AI modules</h4>
+    <div class="ver-row"><span class="lib">spring-ai-openai-starter</span><span class="ver">1.1.3</span></div>
+    <div class="ver-row"><span class="lib">ChatClient</span><span class="ver">fluent API</span></div>
+    <div class="ver-row"><span class="lib">MessageChatMemoryAdvisor</span><span class="ver">advisor</span></div>
+    <div class="ver-row"><span class="lib">InMemoryChatMemory</span><span class="ver">memory</span></div>
+    <div class="ver-row"><span class="lib">@Tool annotation</span><span class="ver">tool calling</span></div>
+    <div class="ver-row"><span class="lib">Retry (backoff)</span><span class="ver">3 attempts</span></div>
+  </div>
+  <div class="stack-card">
+    <h4>API &amp; observability</h4>
+    <div class="ver-row"><span class="lib">Spring Actuator</span><span class="ver">health, info</span></div>
+    <div class="ver-row"><span class="lib">SpringDoc OpenAPI</span><span class="ver">2.8.8</span></div>
+    <div class="ver-row"><span class="lib">Bean Validation</span><span class="ver">3.0</span></div>
+    <div class="ver-row"><span class="lib">@RestControllerAdvice</span><span class="ver">errors</span></div>
+    <div class="ver-row"><span class="lib">Jackson</span><span class="ver">JSON</span></div>
+    <div class="ver-row"><span class="lib">SLF4J + Logback</span><span class="ver">logging</span></div>
+  </div>
+  <div class="stack-card">
+    <h4>Tests</h4>
+    <div class="ver-row"><span class="lib">JUnit 5</span><span class="ver">5.x</span></div>
+    <div class="ver-row"><span class="lib">Mockito</span><span class="ver">5.x</span></div>
+    <div class="ver-row"><span class="lib">MockMvc</span><span class="ver">slice test</span></div>
+    <div class="ver-row"><span class="lib">@WebMvcTest</span><span class="ver">controller</span></div>
+    <div class="ver-row"><span class="lib">AssertJ</span><span class="ver">fluent</span></div>
+    <div class="ver-row"><span class="lib">@MockBean</span><span class="ver">no real API</span></div>
+  </div>
+</div>
+<div class="how-it-works" style="margin-top:12px">
+  <h4>How Spring AI tool calling works — step by step</h4>
+  <ol class="step-list">
+    <li><span class="step-desc"><strong>Annotation scan:</strong> at startup Spring AI reads every <code>@Tool</code>-annotated method and generates a JSON schema for each using the <code>-parameters</code> compiler flag</span></li>
+    <li><span class="step-desc"><strong>Schema broadcast:</strong> each <code>ChatClient.call()</code> includes the full tool schema list in the API request alongside your system prompt and user message</span></li>
+    <li><span class="step-desc"><strong>LLM decision:</strong> the model returns either a plain text answer OR a structured <code>tool_call</code> JSON object (never both at once)</span></li>
+    <li><span class="step-desc"><strong>Java invocation:</strong> Spring AI parses the <code>tool_call</code>, finds the matching method by name, deserialises the arguments, and invokes it reflectively</span></li>
+    <li><span class="step-desc"><strong>Result injection:</strong> the tool's return string is sent back as a <code>tool</code> role message — the LLM sees the result and formulates its final human-readable answer</span></li>
+    <li><span class="step-desc"><strong>Loop:</strong> if the model requests more tools, steps 3–5 repeat. The loop terminates when the model emits a plain text message with no tool calls</span></li>
+  </ol>
+</div>
+</div>
+
+<script>
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['loop','tree','sim','stack'][i]===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+}
+
+// ── File tree details ───────────────────────────────────────────
+const DETAILS={
+  root:{t:'spring-ai-agent/',d:'Root project directory. Contains pom.xml, README.md, .gitignore, and the standard Maven src/ layout.'},
+  pom:{t:'pom.xml',d:'Imports the Spring AI BOM 1.1.3 so all spring-ai-* artifacts stay on compatible versions. Sets <code>java.version=25</code> and adds the <code>-parameters</code> compiler flag required for Spring AI to reflect method parameter names for tool schema generation.'},
+  readme:{t:'README.md',d:'Full documentation: quick start, architecture diagram, all 14 tool descriptions, REST API reference, configuration guide, and instructions for extending the agent with new tools.'},
+  app:{t:'AgentApplication.java',d:'Standard Spring Boot entry point. The single <code>@SpringBootApplication</code> triggers component scan of the entire package tree, auto-configuration of OpenAI client, Tomcat, and all Spring AI beans.'},
+  config:{t:'AgentConfig.java',d:'Defines two beans: (1) <code>InMemoryChatMemory</code> — a ConcurrentHashMap-backed store keyed by conversationId. (2) <code>ChatClient</code> built with a detailed system prompt that lists all available tools and response style guidelines.'},
+  ctrl:{t:'AgentController.java',d:'Four endpoints: POST /chat (main agent call), GET /conversations/{id}/history, DELETE /conversations/{id}, GET /health. Uses <code>@Valid</code> for automatic Bean Validation on the request body. Decorated with SpringDoc annotations for Swagger UI auto-generation.'},
+  exc:{t:'GlobalExceptionHandler.java',d:'<code>@RestControllerAdvice</code> that handles <code>MethodArgumentNotValidException</code> (Bean Validation failures → HTTP 400) and <code>RuntimeException</code> (LLM API errors → HTTP 500). Returns consistent <code>ErrorResponse</code> JSON.'},
+  svc:{t:'AgentService.java',d:'The heart of the agent. On each call: resolves/generates a conversationId, builds a <code>MessageChatMemoryAdvisor</code> for that session, calls <code>ChatClient.prompt().user().advisors().tools().call().content()</code>. Spring AI runs the agentic loop internally — tool calls are handled transparently.'},
+  wtool:{t:'WeatherTools.java',d:'Two <code>@Tool</code> methods: <code>getCurrentWeather(city)</code> and <code>getWeatherForecast(city)</code>. Backed by a static Map of 13 cities. The <code>@Tool</code> description is what the LLM reads to decide when to use each tool.'},
+  ctool:{t:'CalculatorTools.java',d:'Seven <code>@Tool</code> methods: add, subtract, multiply, divide (with zero-guard), power, squareRoot (with negative-guard), modulo. All return formatted String results. The <code>formatNum()</code> helper omits trailing ".0" for clean output.'},
+  dtool:{t:'DateTimeTools.java',d:'Five <code>@Tool</code> methods. Critical because LLMs have no real-time clock: <code>getCurrentDateTime()</code>, <code>getCurrentDate()</code>, <code>getDayOfWeek(date)</code>, <code>getTimeInCity(city)</code>, <code>getTimezone(city)</code>. Uses <code>java.time</code> APIs and IANA timezone database.'},
+  dto:{t:'model/ records',d:'Three Java records (immutable DTOs). <code>ChatRequest</code> carries Bean Validation annotations. <code>ChatResponse</code> has a static factory method <code>of()</code>. <code>ErrorResponse</code> is returned by the exception handler for all 4xx/5xx responses.'},
+  props:{t:'application.properties',d:'Fully documented config file. Key settings: <code>spring.ai.openai.api-key</code> (reads OPENAI_API_KEY env var), model selection, temperature, max-tokens, retry backoff, actuator exposure, SpringDoc paths, JSON pretty-printing.'},
+  ui:{t:'static/index.html',d:'Dark-mode chat UI served directly by Spring Boot static file serving (Tomcat). Uses vanilla JS + fetch() to call the REST API. Maintains conversationId in JS state. Includes suggestion buttons, typing indicator, sidebar with session stats, and links to Swagger UI.'},
+  test1:{t:'AgentControllerTest.java',d:'<code>@WebMvcTest</code> — tests only the MVC layer. Uses <code>@MockBean AgentService</code> so no real OpenAI calls are made. Tests: 200 on valid request, 400 on blank message, 204 on clear, 200 on health. All assertions use MockMvc + AssertJ.'},
+  test2:{t:'ToolsTest.java',d:'Pure unit tests — instantiates tool classes directly with <code>new</code>, no Spring context. Verifies: add(5,3)=8, divide-by-zero error, squareRoot(-4) error, getDayOfWeek("1969-07-20")=Sunday, unknown city fallbacks. Fast — no I/O, no network.'},
+};
+function showDetail(k){
+  const d=document.getElementById('detail-box');
+  const v=DETAILS[k];
+  if(!v){d.classList.remove('visible');return;}
+  d.innerHTML='<strong>'+v.t+'</strong><p>'+v.d+'</p>';
+  d.classList.add('visible');
+}
+
+// ── API Simulator ───────────────────────────────────────────────
+const SCENARIOS=[
+  {
+    label:'weather',
+    req:`{
+  "message": "What's the current weather in São Paulo and Tokyo?"
+}`,
+    tools:[{label:'getCurrentWeather("São Paulo")',cls:'tc-weather'},{label:'getCurrentWeather("Tokyo")',cls:'tc-weather'}],
+    resp:`{
+  "conversationId": "a3f9d2c1-...",
+  "agentResponse": "Here's the current weather in both cities:\n\n🌦 São Paulo: ⛅ Partly cloudy | 26°C / 79°F | Humidity: 72% | Wind: 15 km/h SE\n\n🌸 Tokyo: ☀️ Clear | 18°C / 64°F | Humidity: 55% | Wind: 10 km/h N\n\nSão Paulo is warm and partly cloudy, while Tokyo is enjoying clear skies at a comfortable 18°C.",
+  "userMessage": "What's the current weather in São Paulo and Tokyo?",
+  "processingTimeMs": 1182,
+  "timestamp": "2026-03-23T19:30:00.000"
+}`
+  },
+  {
+    label:'calculator',
+    req:`{
+  "conversationId": "a3f9d2c1-...",
+  "message": "What is 2^10, and then multiply that by 3.14?"
+}`,
+    tools:[{label:'power(2, 10)',cls:'tc-calc'},{label:'multiply(1024, 3.14)',cls:'tc-calc'}],
+    resp:`{
+  "conversationId": "a3f9d2c1-...",
+  "agentResponse": "Let me work through this in two steps:\n\n**Step 1:** 2 ^ 10 = 1024\n\n**Step 2:** 1024 × 3.14 = 3215.36\n\nSo 2¹⁰ × π ≈ 3215.36",
+  "userMessage": "What is 2^10, and then multiply that by 3.14?",
+  "processingTimeMs": 867,
+  "timestamp": "2026-03-23T19:30:15.000"
+}`
+  },
+  {
+    label:'combo',
+    req:`{
+  "message": "What day of the week was Neil Armstrong's Moon landing (July 20, 1969)? Also, what time is it right now in Tokyo?"
+}`,
+    tools:[{label:'getDayOfWeek("1969-07-20")',cls:'tc-date'},{label:'getTimeInCity("Tokyo")',cls:'tc-date'}],
+    resp:`{
+  "conversationId": "b8e1c4d7-...",
+  "agentResponse": "Great question! Here are both answers:\n\n📅 Neil Armstrong landed on the Moon on **Sunday, 20 July 1969** — 20,700 days ago.\n\n🕐 Current time in Tokyo (Asia/Tokyo, UTC+9): the server's local time converted to JST is shown above.\n\nThe Moon landing was indeed on a Sunday — Apollo 11 touched down at 20:17 UTC.",
+  "userMessage": "What day of the week was the Moon landing?...",
+  "processingTimeMs": 1340,
+  "timestamp": "2026-03-23T19:31:00.000"
+}`
+  },
+  {
+    label:'error',
+    req:`{
+  "message": ""
+}`,
+    tools:[],
+    resp:`{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Validation failed: message: must not be blank",
+  "timestamp": "2026-03-23T19:31:30.000"
+}`,
+    isError:true
+  }
+];
+
+let curScenario=0;
+function selectScenario(i){
+  curScenario=i;
+  document.querySelectorAll('.scbtn').forEach((b,j)=>b.classList.toggle('active',j===i));
+  document.getElementById('req-box').textContent=SCENARIOS[i].req;
+  document.getElementById('res-box').textContent='Press ▶ Run to simulate a request';
+  document.getElementById('res-box').style.color='var(--color-text-secondary)';
+  document.getElementById('tool-calls').innerHTML='';
+}
+selectScenario(0);
+
+function runSim(){
+  const sc=SCENARIOS[curScenario];
+  const btn=document.getElementById('run-btn');
+  const resBox=document.getElementById('res-box');
+  const tcDiv=document.getElementById('tool-calls');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> Calling...';
+  resBox.textContent='';
+  resBox.style.color='var(--color-text-secondary)';
+  tcDiv.innerHTML='';
+
+  // Show tool calls mid-flight
+  let delay=600;
+  sc.tools.forEach((tc,i)=>{
+    setTimeout(()=>{
+      const b=document.createElement('div');
+      b.className='tc-badge '+tc.cls;
+      b.textContent='⚡ '+tc.label;
+      tcDiv.appendChild(b);
+    },delay+i*350);
+  });
+
+  setTimeout(()=>{
+    btn.disabled=false;
+    btn.innerHTML='▶ Run';
+    const color=sc.isError?'var(--color-text-danger)':'var(--color-text-primary)';
+    resBox.style.color=color;
+    typeText(resBox,sc.resp,1.2);
+  },delay+sc.tools.length*350+400);
+}
+
+function typeText(el,text,speed){
+  el.textContent='';
+  let i=0;
+  const cursor=document.createElement('span');
+  cursor.className='cursor';
+  el.appendChild(cursor);
+  const iv=setInterval(()=>{
+    if(i>=text.length){clearInterval(iv);cursor.remove();return;}
+    el.insertBefore(document.createTextNode(text[i]),cursor);
+    el.scrollTop=el.scrollHeight;
+    i++;
+  },speed);
+}
+</script>

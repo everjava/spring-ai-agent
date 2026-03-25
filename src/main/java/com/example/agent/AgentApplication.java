@@ -30,7 +30,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * --------------
  *   Set the OPENAI_API_KEY environment variable before running:
  *     export OPENAI_API_KEY=sk-...
- *   Or add it to application.properties / application.yml.
+ *   Or add it to application.txt / application.yml.
  *
  * Running:
  * --------
