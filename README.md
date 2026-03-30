@@ -382,7 +382,4 @@ public ChatMemory chatMemory(RedisTemplate<String, Object> redisTemplate) {
 | **JUnit 5 + MockMvc** | — | Testing |
 
 ---
-
-## 📄 License
-
-MIT — free to use, modify, and distribute.
+ 
