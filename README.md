@@ -1,6 +1,6 @@
 # 🤖 Spring AI Agent
 
-A complete, production-ready **AI Agent** built with **Spring AI 1.1.3**, **Java 25**, and **Spring Boot 3.5.6**.
+ **AI Agent** built with **Spring AI 1.1.3**, **Java 25**, and **Spring Boot 3.5.6**.
 
 Demonstrates autonomous **tool calling**, **multi-turn conversation memory**, a full **REST API**, and an interactive **chat UI** — all in a single self-contained Spring Boot application.
 
