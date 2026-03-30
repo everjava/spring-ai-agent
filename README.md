@@ -382,4 +382,10 @@ public ChatMemory chatMemory(RedisTemplate<String, Object> redisTemplate) {
 | **JUnit 5 + MockMvc** | — | Testing |
 
 ---
+
+![Chat Sample](doc/SpringAgent.png)
+
+
+
+
  
